@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
+DATA = Path(os.getenv("RAG_DATA_DIR") or ROOT / "data")  # CI đổi sang tests/du-lieu-mau hoặc kho dữ liệu riêng
 
 
 @dataclass
@@ -25,7 +26,7 @@ class Settings:
     max_question_chars: int = 1000
     rate_limit: int = int(os.getenv("RATE_LIMIT", "5"))  # câu hỏi/phút/người, 0 là tắt
     log_days: int = int(os.getenv("LOG_DAYS", "30"))
-    corpus_path: Path = ROOT / "data/corpus/chuong-1.md"
-    index_path: Path = ROOT / "data/index/chuong-1.json"
-    pdf_path: Path = ROOT / "data/source/BABOK-v3-Chuong-1-ban-co-dong-edtech.pdf"
+    corpus_path: Path = DATA / "corpus/chuong-1.md"
+    index_path: Path = DATA / "index/chuong-1.json"
+    pdf_path: Path = DATA / "source/BABOK-v3-Chuong-1-ban-co-dong-edtech.pdf"
     log_path: Path = ROOT / "logs/traces.jsonl"

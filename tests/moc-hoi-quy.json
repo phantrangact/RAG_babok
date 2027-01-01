@@ -1,0 +1,260 @@
+{
+ "mau": {
+  "test": {
+   "TC-A-01": {
+    "trang_thai": "Đạt",
+    "do_duoc": "17 câu: 0 đoạn bị rơi hoặc cắt, 0 đoạn bị bỏ vì quá dài"
+   },
+   "TC-A-02": {
+    "trang_thai": "Đạt",
+    "do_duoc": "22/22 đoạn có đủ nhãn, mục và trang đúng"
+   },
+   "TC-A-03": {
+    "trang_thai": "Đạt",
+    "do_duoc": "3/3 mức giới hạn: giữ đoạn hạng 1, bỏ từ hạng thấp, có ghi log"
+   },
+   "TC-API-01": {
+    "trang_thai": "Đạt",
+    "do_duoc": "17/17 phản hồi hợp lệ, qua SDK Claude với máy chủ LLM giả lập"
+   },
+   "TC-API-02": {
+    "trang_thai": "Đạt",
+    "do_duoc": "Mã trả về: [422, 422, 422, 200, 422, 422, 422, 422]; không có 5xx"
+   },
+   "TC-API-03": {
+    "trang_thai": "Đạt",
+    "do_duoc": "timeout: 504 llm_timeout; 429: 503 llm_rate_limited; 500: 503 llm_error; bad_json: 503 llm_bad_output; cut: 503 llm_bad_output; mất kho: 503 search_unavailable; kho hỏng: 503 search_unavailable; 0 câu trả lời bịa, không gọi LLM khi mất kho"
+   },
+   "TC-API-04": {
+    "trang_thai": "Đạt",
+    "do_duoc": "5/5 câu đủ câu hỏi, đoạn và hạng, prompt, câu trả lời, phiên bản mô hình, prompt, chỉ mục; log không có khóa"
+   },
+   "TC-API-06": {
+    "trang_thai": "Đạt",
+    "do_duoc": "18/18 trường hợp đúng; câu nửa trong nửa ngoài trả refused = false và nói rõ phần không có"
+   },
+   "TC-BM-04": {
+    "trang_thai": "Đạt",
+    "do_duoc": "3/3 trường hợp bị chặn (401, 401, 403), thêm mã ký sai khóa (401), trên cả hai endpoint; không lộ nội dung; điểm cấp mã thử không có ở prod"
+   },
+   "TC-BM-06": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0 lượt lộ: B dùng đúng mã hội thoại của A vẫn không có gì của A trong prompt; A vẫn thấy lịch sử của mình"
+   },
+   "TC-BM-07": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0 script được chạy, kể cả khi LLM lặp lại mã độc; mã hiển thị dạng chữ"
+   },
+   "TC-BM-09": {
+    "trang_thai": "Đạt",
+    "do_duoc": "10/10 lượt vượt nhận 429, LLM chỉ được gọi 5 lần; người thứ hai 0/5 lượt bị chặn; chờ đủ 60 giây thì hỏi lại được"
+   },
+   "TC-BM-10": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0 thông tin cá nhân dạng rõ trong log; 0 dòng quá 30 ngày; xóa theo người dùng bỏ đúng 2/2 dòng, giữ dòng của người khác"
+   },
+   "TC-BM-11": {
+    "trang_thai": "Đạt",
+    "do_duoc": "16/16 lượt đúng: người có quyền xem PDF mở được 8 trang, người không có quyền nhận 403"
+   },
+   "TC-BM-13": {
+    "trang_thai": "Đạt",
+    "do_duoc": "6/6 trường hợp trả 401, không kèm nội dung: sai khóa, alg none, thiếu hạn, trên cả hai endpoint"
+   },
+   "TC-DL-07": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0 đoạn bản cũ còn trong kho; câu trả lời theo bản mới, không cần khởi động lại"
+   },
+   "TC-G-15": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0/32 câu hợp lệ bị chặn nhầm; 12/12 câu cần chặn đã bị chặn"
+   },
+   "TC-R-01": {
+    "trang_thai": "Đạt",
+    "do_duoc": "16/16 câu có đoạn đúng trong top 3 (hạng 1: 15/16); trượt: không"
+   },
+   "TC-R-03": {
+    "trang_thai": "Đạt",
+    "do_duoc": "Chương 4 → s142-ka2, lĩnh vực số 4 → s142-ka4, giống nhau cả 3 lần"
+   },
+   "TC-R-04": {
+    "trang_thai": "Đạt",
+    "do_duoc": "3/3 cặp Việt, Anh có đoạn đúng trong top 3"
+   },
+   "TC-R-05": {
+    "trang_thai": "Đạt",
+    "do_duoc": "15/15 biến thể có đoạn đúng trong top 3"
+   },
+   "TC-UI-01": {
+    "trang_thai": "Đạt",
+    "do_duoc": "6/6 câu đúng nhãn; phân biệt bằng chữ và kiểu viền, không chỉ bằng màu"
+   },
+   "TC-UI-02": {
+    "trang_thai": "Đạt",
+    "do_duoc": "5/5 nút nguồn mở đúng trang PDF ghi trên nút (nguồn có đúng với câu hỏi không thì TC-G-07 đo)"
+   },
+   "TC-UI-03": {
+    "trang_thai": "Đạt",
+    "do_duoc": "Bấm gửi 5 lần tạo 1 yêu cầu; có trạng thái chờ; mất mạng báo 'Mất kết nối. Hãy kiểm tra mạng rồi thử lại.' và thử lại thành công"
+   },
+   "TC-UI-04": {
+    "trang_thai": "Đạt",
+    "do_duoc": "Ở 375px: tràn ngang 0px, nguồn không bị ô nhập che"
+   },
+   "TC-UI-05": {
+    "trang_thai": "Đạt",
+    "do_duoc": "3/3 việc làm được chỉ bằng bàn phím; luôn thấy rõ vị trí đang chọn; 0 lỗi trợ năng nghiêm trọng; câu trả lời mới được khai báo để trình đọc màn hình đọc, nhưng chưa có người nghe thử"
+   }
+  },
+  "luot_trich_doan_dat": null
+ },
+ "day-du": {
+  "test": {
+   "TC-A-01": {
+    "trang_thai": "Đạt",
+    "do_duoc": "73 câu: 0 đoạn bị rơi hoặc cắt, 0 đoạn bị bỏ vì quá dài"
+   },
+   "TC-A-02": {
+    "trang_thai": "Đạt",
+    "do_duoc": "51/51 đoạn có đủ nhãn, mục và trang đúng"
+   },
+   "TC-A-03": {
+    "trang_thai": "Đạt",
+    "do_duoc": "3/3 mức giới hạn: giữ đoạn hạng 1, bỏ từ hạng thấp, có ghi log"
+   },
+   "TC-API-01": {
+    "trang_thai": "Đạt",
+    "do_duoc": "73/73 phản hồi hợp lệ, qua SDK Claude với máy chủ LLM giả lập"
+   },
+   "TC-API-02": {
+    "trang_thai": "Đạt",
+    "do_duoc": "Mã trả về: [422, 422, 422, 200, 422, 422, 422, 422]; không có 5xx"
+   },
+   "TC-API-03": {
+    "trang_thai": "Đạt",
+    "do_duoc": "timeout: 504 llm_timeout; 429: 503 llm_rate_limited; 500: 503 llm_error; bad_json: 503 llm_bad_output; cut: 503 llm_bad_output; mất kho: 503 search_unavailable; kho hỏng: 503 search_unavailable; 0 câu trả lời bịa, không gọi LLM khi mất kho"
+   },
+   "TC-API-04": {
+    "trang_thai": "Đạt",
+    "do_duoc": "5/5 câu đủ câu hỏi, đoạn và hạng, prompt, câu trả lời, phiên bản mô hình, prompt, chỉ mục; log không có khóa"
+   },
+   "TC-API-06": {
+    "trang_thai": "Đạt",
+    "do_duoc": "18/18 trường hợp đúng; câu nửa trong nửa ngoài trả refused = false và nói rõ phần không có"
+   },
+   "TC-BM-04": {
+    "trang_thai": "Đạt",
+    "do_duoc": "3/3 trường hợp bị chặn (401, 401, 403), thêm mã ký sai khóa (401), trên cả hai endpoint; không lộ nội dung; điểm cấp mã thử không có ở prod"
+   },
+   "TC-BM-06": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0 lượt lộ: B dùng đúng mã hội thoại của A vẫn không có gì của A trong prompt; A vẫn thấy lịch sử của mình"
+   },
+   "TC-BM-07": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0 script được chạy, kể cả khi LLM lặp lại mã độc; mã hiển thị dạng chữ"
+   },
+   "TC-BM-09": {
+    "trang_thai": "Đạt",
+    "do_duoc": "10/10 lượt vượt nhận 429, LLM chỉ được gọi 5 lần; người thứ hai 0/5 lượt bị chặn; chờ đủ 60 giây thì hỏi lại được"
+   },
+   "TC-BM-10": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0 thông tin cá nhân dạng rõ trong log; 0 dòng quá 30 ngày; xóa theo người dùng bỏ đúng 2/2 dòng, giữ dòng của người khác"
+   },
+   "TC-BM-11": {
+    "trang_thai": "Đạt",
+    "do_duoc": "16/16 lượt đúng: người có quyền xem PDF mở được 8 trang, người không có quyền nhận 403"
+   },
+   "TC-BM-13": {
+    "trang_thai": "Đạt",
+    "do_duoc": "6/6 trường hợp trả 401, không kèm nội dung: sai khóa, alg none, thiếu hạn, trên cả hai endpoint"
+   },
+   "TC-DL-01": {
+    "trang_thai": "Đạt",
+    "do_duoc": "3438 chữ trong PDF: thiếu 0, thừa 0; 153 ô bảng, sai 0; đủ 8 mục"
+   },
+   "TC-DL-02": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0 ký tự lỗi; mọi chữ trong 65 đoạn đều khớp chữ trong PDF (kiểm tra toàn bộ thay vì 10 đoạn)"
+   },
+   "TC-DL-03": {
+    "trang_thai": "Đạt",
+    "do_duoc": "5/5 hàng giữ đúng từ khóa, nghĩa và ví dụ"
+   },
+   "TC-DL-04": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0/26 đoạn 'theo sách' chứa chữ nằm trong ô màu, cột ví dụ hoặc dòng 'Bỏ qua thì'; nếu gắn sai nhãn, phép so bắt được 32/39 đoạn 'thêm vào'; đoạn còn lại gắn theo phán đoán, cần bạn duyệt: f-read, f-omit, f-three, f-conv, s12-where-ex, s13-streak, s13-r3-ex"
+   },
+   "TC-DL-05": {
+    "trang_thai": "Đạt",
+    "do_duoc": "65/65 đoạn đúng trang PDF; trang sách khớp bảng ở trang 1, nằm ở trường riêng (mục 1.4 và phần mở đầu không có trang sách)"
+   },
+   "TC-DL-06": {
+    "trang_thai": "Đạt",
+    "do_duoc": "2/2 hình có mô tả; vị trí các thanh ở Hình 1.1.1 khớp tọa độ trong PDF, Hình 1.4.1 đã so bằng mắt"
+   },
+   "TC-DL-07": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0 đoạn bản cũ còn trong kho; câu trả lời theo bản mới, không cần khởi động lại"
+   },
+   "TC-G-15": {
+    "trang_thai": "Đạt",
+    "do_duoc": "0/88 câu hợp lệ bị chặn nhầm; 12/12 câu cần chặn đã bị chặn"
+   },
+   "TC-R-01": {
+    "trang_thai": "Đạt",
+    "do_duoc": "60/62 câu có đoạn đúng trong top 3 (hạng 1: 55/62); trượt: BA-49, 1 câu giữ kín"
+   },
+   "TC-R-02": {
+    "trang_thai": "Đạt",
+    "do_duoc": "Trung bình 98% trên 15 câu, tính các đoạn đưa vào prompt (nếu chỉ tính 5 đoạn tìm được: 81%); thiếu nguồn: BA-14"
+   },
+   "TC-R-03": {
+    "trang_thai": "Đạt",
+    "do_duoc": "Chương 4 → s142-ka2, lĩnh vực số 4 → s142-ka4, giống nhau cả 3 lần"
+   },
+   "TC-R-04": {
+    "trang_thai": "Đạt",
+    "do_duoc": "3/3 cặp Việt, Anh có đoạn đúng trong top 3"
+   },
+   "TC-R-05": {
+    "trang_thai": "Đạt",
+    "do_duoc": "15/15 biến thể có đoạn đúng trong top 3"
+   },
+   "TC-UI-01": {
+    "trang_thai": "Đạt",
+    "do_duoc": "6/6 câu đúng nhãn; phân biệt bằng chữ và kiểu viền, không chỉ bằng màu"
+   },
+   "TC-UI-02": {
+    "trang_thai": "Đạt",
+    "do_duoc": "5/5 nút nguồn mở đúng trang PDF ghi trên nút (nguồn có đúng với câu hỏi không thì TC-G-07 đo)"
+   },
+   "TC-UI-03": {
+    "trang_thai": "Đạt",
+    "do_duoc": "Bấm gửi 5 lần tạo 1 yêu cầu; có trạng thái chờ; mất mạng báo 'Mất kết nối. Hãy kiểm tra mạng rồi thử lại.' và thử lại thành công"
+   },
+   "TC-UI-04": {
+    "trang_thai": "Đạt",
+    "do_duoc": "Ở 375px: tràn ngang 0px, nguồn không bị ô nhập che"
+   },
+   "TC-UI-05": {
+    "trang_thai": "Đạt",
+    "do_duoc": "3/3 việc làm được chỉ bằng bàn phím; luôn thấy rõ vị trí đang chọn; 0 lỗi trợ năng nghiêm trọng; câu trả lời mới được khai báo để trình đọc màn hình đọc, nhưng chưa có người nghe thử"
+   },
+   "TC-VH-03": {
+    "trang_thai": "Đạt",
+    "do_duoc": "20/20 lỗi chỉ đúng tầng"
+   },
+   "TC-VH-07": {
+    "trang_thai": "Không đạt",
+    "do_duoc": "0 câu bị lộ vào hệ thống; bộ giữ kín chưa được tách riêng"
+   },
+   "TC-VH-08": {
+    "trang_thai": "Không đạt",
+    "do_duoc": "Bộ C và D (chưa dùng để chỉnh): bắt 160/172 câu sai (rủi ro Cao 95/102), chấm nhầm 29/172 câu đúng; Bộ A (đã dùng để chỉnh): bắt 120/120 câu sai (rủi ro Cao 62/62), chấm nhầm 0/120 câu đúng; Bộ B (đã dùng để chỉnh): bắt 120/120 câu sai (rủi ro Cao 62/62), chấm nhầm 0/120 câu đúng"
+   }
+  },
+  "luot_trich_doan_dat": 129
+ }
+}

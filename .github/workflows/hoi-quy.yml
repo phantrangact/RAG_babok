@@ -1,0 +1,65 @@
+name: Test hồi quy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hoi-quy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHONUTF8: "1"
+
+jobs:
+  # Dữ liệu tự viết, không cần khóa hay quyền gì. Luôn chạy.
+  mau:
+    name: Dữ liệu mẫu
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/ci.py mau
+
+  # Tài liệu thật nằm ở một repo riêng tư. Bỏ qua khi chưa khai báo DATA_REPO, hoặc khi PR đến từ fork.
+  day-du:
+    name: Dữ liệu đầy đủ
+    if: >-
+      vars.DATA_REPO != '' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ vars.DATA_REPO }}
+          ssh-key: ${{ secrets.DATA_REPO_KEY }}
+          path: du-lieu-rieng
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      # Không tải kết quả lên artifact: repo công khai, mà kết quả có trích tài liệu và bộ câu hỏi.
+      - run: python tests/ci.py day-du
+        env:
+          RAG_DATA_DIR: ${{ github.workspace }}/du-lieu-rieng
+          RAG_RESULTS: ${{ runner.temp }}/ket-qua

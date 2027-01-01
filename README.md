@@ -1,5 +1,7 @@
 # Chatbot RAG hỏi đáp BABOK, kèm bộ kiểm thử AI
 
+[![Test hồi quy](https://github.com/phantrangact/RAG_babok/actions/workflows/hoi-quy.yml/badge.svg)](https://github.com/phantrangact/RAG_babok/actions/workflows/hoi-quy.yml)
+
 Chatbot tiếng Việt trả lời câu hỏi về chương 1 của BABOK v3, dành cho người tự học Business Analysis. Mỗi ý trong câu trả lời đều ghi **mục, trang PDF** và cho biết ý đó là **theo sách** hay **ví dụ người soạn thêm vào**.
 
 Trọng tâm của dự án là câu hỏi: *làm sao biết một chatbot AI đủ tin cậy để phát hành?* Vì vậy phần kiểm thử được đầu tư ngang với phần chatbot.
@@ -14,7 +16,7 @@ Trọng tâm của dự án là câu hỏi: *làm sao biết một chatbot AI đ
 |---|---|
 | **Sản phẩm** | API và giao diện web hỏi đáp, có trích nguồn bấm vào được |
 | **Kiểm thử** | 69 test case, 46 tiêu chí chấp nhận, 73 câu hỏi chuẩn |
-| **Công nghệ** | Python, FastAPI, Claude API, BM25, Playwright, JWT |
+| **Công nghệ** | Python, FastAPI, Claude API, BM25, Playwright, JWT, GitHub Actions |
 | **Trạng thái** | Chạy được. Chưa nên phát hành, vì chưa đo câu trả lời với Claude thật |
 
 ## Kỹ năng thể hiện trong dự án
@@ -25,6 +27,7 @@ Trọng tâm của dự án là câu hỏi: *làm sao biết một chatbot AI đ
 | Viết tiêu chí chấp nhận đo được, có mức chặn phát hành | [Tiêu chí](data/testset/BABOK-C1-tieu-chi-chap-nhan.csv) |
 | Rà độ phủ và tìm lỗ hổng trong chính bộ test | [Quy tắc phát hành và kết quả rà soát](docs/quy-tac-phat-hanh.md) |
 | Tự động hóa test API, giao diện, bảo mật và lỗi dịch vụ | [tests/](tests/) |
+| Chạy test hồi quy tự động mỗi lần đổi mã | [CI](docs/ci.md), [workflow](.github/workflows/hoi-quy.yml) |
 | Đưa quy định vào sản phẩm: phân quyền, giới hạn tần suất, dữ liệu cá nhân trong log | [Thiết kế](docs/thiet-ke.md#quyền-giới-hạn-và-dữ-liệu-cá-nhân) |
 | Xây dựng RAG và giải thích lý do thiết kế | [Thiết kế](docs/thiet-ke.md), [app/](app/) |
 
@@ -76,10 +79,23 @@ Công cụ **chưa đạt**, nên điểm của nó chỉ dùng để phát hi�
 
 ## Chạy dự án
 
-Tài liệu gốc ghi "không phát hành lại", nên repo **không có PDF, kho nội dung và bộ câu hỏi đầy đủ**. Bạn đọc được toàn bộ mã nguồn, nhưng cần các tệp đó mới chạy được. [Sáu câu hỏi mẫu](docs/mau/cau-hoi-mau.csv) cho thấy định dạng dữ liệu.
+Tài liệu gốc ghi "không phát hành lại", nên repo **không có PDF, kho nội dung và bộ câu hỏi đầy đủ**. Bạn vẫn chạy thử được bằng [dữ liệu mẫu tự viết](tests/du-lieu-mau/), gồm vài đoạn ngắn đủ để kiểm tra phần mềm. [Sáu câu hỏi mẫu](docs/mau/cau-hoi-mau.csv) cho thấy định dạng dữ liệu thật.
+
+**Chạy thử với dữ liệu mẫu**, không cần khóa Claude:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m playwright install chromium
+.\.venv\Scripts\python.exe tests\ci.py mau
+$env:RAG_DATA_DIR = "tests\du-lieu-mau"; $env:GENERATOR = "extractive"
+.\.venv\Scripts\python.exe -m uvicorn app.main:create_app --factory --port 8000
+```
+
+Lệnh `ci.py` dựng dữ liệu mẫu và chạy 26 test. Sau đó mở http://127.0.0.1:8000, thử hỏi "Khơi gợi khác ghi chép ở điểm nào?".
 
 <details>
-<summary>Các bước khi đã có dữ liệu</summary>
+<summary>Các bước khi có dữ liệu thật</summary>
 
 ```powershell
 python -m venv .venv

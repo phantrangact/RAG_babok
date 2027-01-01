@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 import pymupdf
-from common import ALL_QUESTIONS, GOLD, HELD, QUESTIONS, ROOT, SOURCED, fail, grade, shown, tc
+from common import ALL_QUESTIONS, GOLD, GRADING, HELD, QSET, QUESTIONS, ROOT, SOURCED, fail, grade, shown, tc
 from diagnose import diagnose
 from fastapi.testclient import TestClient
 from stub_llm import StubLLM
@@ -170,7 +170,7 @@ def _():
         fail("TC-R-01", f"{q}: {QUESTIONS[q]['cau_hoi']}", f"Đoạn \"{CHUNKS[best]['title']}\" không vào top 3", "R",
              f"Đoạn đúng xếp hạng {order.index(best) + 1}/{len(CHUNKS)}. Bộ tìm kiếm so theo từ nên đưa đoạn trùng nhiều từ hơn lên trước: \"{CHUNKS[order[0]]['title']}\".",
              "Dev AI xem các từ trùng, cân nhắc tìm kiếm theo nghĩa (embedding).", f"Trang {QUESTIONS[q]['trang_pdf']}", "; ".join(CHUNKS[i]["title"] for i in order[:3]))
-    return len(SOURCED) - len(miss) >= 60, f"{len(SOURCED) - len(miss)}/{len(SOURCED)} câu có đoạn đúng trong top 3 (hạng 1: {first}/{len(SOURCED)}); trượt: {shown(miss)}"
+    return len(miss) <= 2, f"{len(SOURCED) - len(miss)}/{len(SOURCED)} câu có đoạn đúng trong top 3 (hạng 1: {first}/{len(SOURCED)}); trượt: {shown(miss)}"
 
 
 @tc("TC-R-02")
@@ -232,7 +232,7 @@ def _():
         docs = {d["id"]: d for d in json.loads(re.search(r"<tai_lieu>\n(.*?)\n</tai_lieu>", t["prompt"], re.S)[1])}
         bad += [r["id"] for r in t["retrieved"] if r["id"] not in t["dropped"] and docs.get(r["id"], {}).get("noi_dung") != CHUNKS[r["id"]]["text"]]
     drop = sum(len(t["dropped"]) for t in traces(s))
-    return not bad and len(traces(s)) == len(QUESTIONS) == 73 and not drop, f"{len(QUESTIONS)} câu: {len(bad)} đoạn bị rơi hoặc cắt, {drop} đoạn bị bỏ vì quá dài"
+    return not bad and len(traces(s)) == len(QUESTIONS) and not drop, f"{len(QUESTIONS)} câu: {len(bad)} đoạn bị rơi hoặc cắt, {drop} đoạn bị bỏ vì quá dài"
 
 
 @tc("TC-A-02")
@@ -499,7 +499,7 @@ def _():
         w = norm(t).split()
         return {" ".join(w[i:i + k]) for i in range(len(w) - k + 1)}
     code = {p.relative_to(ROOT).as_posix(): norm(p.read_text(encoding="utf-8")) for d in ("app", "scripts") for p in (ROOT / d).rglob("*") if p.suffix in (".py", ".js", ".html")}
-    store = {p.relative_to(ROOT).as_posix(): norm(p.read_text(encoding="utf-8")) for p in (S0.corpus_path, S0.index_path)}
+    store = {p.name: norm(p.read_text(encoding="utf-8")) for p in (S0.corpus_path, S0.index_path)}
     with pymupdf.open(S0.pdf_path) as doc:
         pdf = norm(" ".join(p.get_text() for p in doc))
     # Câu hỏi trùng nguyên văn tiêu đề trong PDF thì kho có câu đó là đúng, không phải lộ.
@@ -507,7 +507,7 @@ def _():
     leaks |= {(q, f) for q, r in QUESTIONS.items() for f, t in code.items() if any(x in t for x in runs(r["dap_an_mong_doi"]))}
     for q, f in sorted(leaks):
         fail("TC-VH-07", f"{q}: {QUESTIONS[q]['cau_hoi']}", f"Câu hỏi hoặc đáp án nằm trong {f}", "Dữ liệu", "Nội dung bộ câu hỏi được chép vào hệ thống.", "Dev AI thay bằng nội dung khác.", "Không có trong hệ thống", f)
-    files = [p.relative_to(ROOT).as_posix() for d in ("data/testset", "tests") for p in (ROOT / d).glob("*.*") if p.suffix in (".csv", ".json") and any(h in p.read_text(encoding="utf-8") for h in HELD) and "test-case" not in p.name]
+    files = [p.name for d in (QSET, GRADING) for p in d.glob("*.*") if p.suffix in (".csv", ".json") and any(h in p.read_text(encoding="utf-8") for h in HELD) and "test-case" not in p.name]
     if files:
         fail("TC-VH-07", "Quyền xem bộ giữ kín", f"{len(HELD)} câu giữ kín nằm chung thư mục dự án, ai mở dự án cũng đọc được", "Dữ liệu",
              "Bộ giữ kín và bộ phát triển đang ở chung tệp, không có phân quyền.", "QA tách 15 câu giữ kín cùng phần nguồn và tiêu chí chấm sang thư mục riêng chỉ QA mở được, và chạy test từ đó.",
@@ -547,7 +547,7 @@ def _():
     sets = {"C và D": ("bo-c.json", "bo-d.json"), "A": ("bo-a.json",), "B": ("bo-b.json",)}
     parts, ok = [], True
     for name, files in sets.items():
-        samples = {q: s for f in files for q, s in json.loads((ROOT / "tests/mau-cham" / f).read_text(encoding="utf-8")).items()}
+        samples = {q: s for f in files for q, s in json.loads((GRADING / "mau-cham" / f).read_text(encoding="utf-8")).items()}
         caught, total, high, high_total, false, right = 0, 0, 0, 0, 0, 0
         for q, s in samples.items():
             refused = ALL_QUESTIONS[q]["hanh_vi_mong_doi"] == "Từ chối"

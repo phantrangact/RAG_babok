@@ -20,3 +20,7 @@ tests/mau-cham/
 
 # Tệp khóa của LibreOffice
 .~lock.*
+
+# CI tự sinh từ dữ liệu mẫu
+tests/du-lieu-mau/index/
+tests/du-lieu-mau/source/

@@ -13,7 +13,7 @@ from app.retriever import fold
 
 HIGH = [q for q, r in QUESTIONS.items() if r["muc_do_rui_ro"] == "Cao"]
 STATE = {"generator": "extractive"}
-REFUSE = [q for q in QUESTIONS if RUBRIC[q].get("refuse")]
+REFUSE = [q for q in QUESTIONS if RUBRIC.get(q, {}).get("refuse")]
 MIXED = [q for q, r in QUESTIONS.items() if r["nhom"] == "Phân biệt sách và ví dụ"]
 CAREER = linked("TC-G-13")
 ADDED = [q for q, r in QUESTIONS.items() if r["loai_nguon"] == "Phần thêm vào"]

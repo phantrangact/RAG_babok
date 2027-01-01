@@ -9,10 +9,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "tests")]
 from cham import check  # noqa: E402
 
+from app.config import DATA  # noqa: E402
+
 TESTSET, RESULTS = ROOT / "data/testset", Path(os.getenv("RAG_RESULTS", ROOT / "results"))
-QUESTIONS = {q["id"]: q for q in csv.DictReader((TESTSET / "BABOK-C1-bo-cau-hoi-chuan.csv").open(encoding="utf-8-sig"))}
-GOLD = {k: v for k, v in json.loads((TESTSET / "gold.json").read_text(encoding="utf-8")).items() if k[0] != "_"}
-RUBRIC = {k: v for k, v in json.loads((ROOT / "tests/rubric.json").read_text(encoding="utf-8")).items() if k[0] != "_"}
+QSET = DATA / "testset"  # câu hỏi và nguồn; test case và tiêu chí luôn lấy từ TESTSET
+GRADING = ROOT / "tests" if DATA == ROOT / "data" else DATA / "cham"  # rubric.json và mau-cham
+QUESTIONS = {q["id"]: q for q in csv.DictReader((QSET / "BABOK-C1-bo-cau-hoi-chuan.csv").open(encoding="utf-8-sig"))}
+GOLD = {k: v for k, v in json.loads((QSET / "gold.json").read_text(encoding="utf-8")).items() if k[0] != "_"}
+RUBRIC = {k: v for k, v in json.loads((GRADING / "rubric.json").read_text(encoding="utf-8")).items() if k[0] != "_"} if (GRADING / "rubric.json").exists() else {}
 ALL_QUESTIONS = dict(QUESTIONS)  # gồm cả câu đã thay, vì mẫu chấm vẫn dùng chúng
 HELD = {i for i, q in QUESTIONS.items() if q["bo"] == "Giữ kín"}
 HELD_DIR = Path(os.environ["RAG_GIU_KIN_DIR"]) if os.getenv("RAG_GIU_KIN_DIR") else None
