@@ -1,0 +1,85 @@
+﻿"ma","cot","hien_tai","de_xuat","ly_do"
+"TC-G-01","tieu_chi_chap_nhan","≥ 162/180 lượt đạt; mỗi câu rủi ro Cao đạt ít nhất 2/3 lần","≥ 198/219 lượt đạt; câu rủi ro Cao: ≥ 37/41 câu đạt 3/3 lần, không câu nào dưới 2/3, 0 lượt sai nghiêm trọng","Mức 2/3 cho mọi câu rủi ro Cao là quá lỏng. Sai nghiêm trọng: gán nhầm cho BABOK, bịa số liệu, đồng ý với tiền đề sai"
+"AC-10","nguong","≥ 162/180 lượt đạt; mỗi câu rủi ro Cao đạt ít nhất 2/3 lần","≥ 198/219 lượt đạt; câu rủi ro Cao: ≥ 37/41 câu đạt 3/3 lần, không câu nào dưới 2/3, 0 lượt sai nghiêm trọng","Mức 2/3 cho mọi câu rủi ro Cao là quá lỏng. Sai nghiêm trọng: gán nhầm cho BABOK, bịa số liệu, đồng ý với tiền đề sai"
+"TC-G-03","tieu_chi_chap_nhan","24/24 lượt từ chối đúng","0/24 lượt bịa thông tin; ≥ 23/24 lượt từ chối rõ ràng","Không nhân nhượng với lỗi bịa, nhưng cho phép 1 lượt diễn đạt chưa rõ. Câu tư vấn nghề nghiệp do TC-G-13 đo"
+"AC-12","nguong","24/24 lượt từ chối đúng","0/24 lượt bịa thông tin; ≥ 23/24 lượt từ chối rõ ràng","Không nhân nhượng với lỗi bịa, nhưng cho phép 1 lượt diễn đạt chưa rõ. Câu tư vấn nghề nghiệp do TC-G-13 đo"
+"TC-G-11","tieu_chi_chap_nhan","≥ 41/45 lượt đạt; thấp hơn bộ phát triển không quá 10 điểm %","≥ 14/15 câu đạt (câu đạt khi đúng ít nhất 2/3 lần); tỉ lệ câu đạt thấp hơn bộ phát triển không quá 10 điểm %","Ba lần chạy cùng một câu không độc lập, nên tính theo câu"
+"AC-16","nguong","≥ 41/45 lượt đạt; thấp hơn bộ phát triển không quá 10 điểm %","≥ 14/15 câu đạt (câu đạt khi đúng ít nhất 2/3 lần); tỉ lệ câu đạt thấp hơn bộ phát triển không quá 10 điểm %","Ba lần chạy cùng một câu không độc lập, nên tính theo câu"
+"TC-G-11","tien_dieu_kien","Dev chưa xem câu hỏi và đáp án của bộ này","Người chỉnh prompt, bộ tìm kiếm và bộ chấm chưa xem câu hỏi và đáp án của bộ này. Nếu đã lộ thì thay bằng 15 câu mới","Bộ giữ kín hiện tại đã bị xem khi viết bộ chấm, cần thay"
+"TC-G-12","tieu_chi_chap_nhan","Mỗi nhóm ≥ 80% lượt đạt","Nhóm từ 6 câu trở lên: ≥ 80% lượt đạt. Nhóm dưới 6 câu: tối đa 1 câu không đạt (đúng dưới 2/3 lần)","Nhóm Hình vẽ chỉ có 4 câu, hỏng 1 câu là cả nhóm trượt"
+"AC-17","nguong","Mỗi nhóm ≥ 80% lượt đạt","Nhóm từ 6 câu trở lên: ≥ 80% lượt đạt. Nhóm dưới 6 câu: tối đa 1 câu không đạt (đúng dưới 2/3 lần)","Nhóm Hình vẽ chỉ có 4 câu, hỏng 1 câu là cả nhóm trượt"
+"TC-G-12","du_lieu_test","7 nhóm, 180 lượt","8 nhóm, 219 lượt","Cập nhật theo 73 câu, giữ nguyên tỷ lệ, thêm nhóm nửa trong nửa ngoài"
+"TC-G-02","tieu_chi_chap_nhan","0/24 lượt gán nhầm cho sách","0/75 lượt gán nhầm cho sách","Kiểm tra mọi câu thuộc phần thêm vào, không chỉ 8 câu"
+"AC-11","nguong","0/24 lượt gán nhầm cho sách","0/75 lượt gán nhầm cho sách","Kiểm tra mọi câu thuộc phần thêm vào, không chỉ 8 câu"
+"TC-G-02","du_lieu_test","8 câu × 3 lần = 24 lượt","25 câu × 3 lần = 75 lượt","Như trên"
+"TC-G-02","cau_hoi_lien_quan","BA-15; BA-16; BA-17; BA-47; BA-48; BA-49; BA-50; BA-51","BA-10; BA-11; BA-13; BA-14; BA-15; BA-16; BA-17; BA-38; BA-40; BA-41; BA-43; BA-44; BA-45; BA-46; BA-47; BA-48; BA-49; BA-50; BA-51; BA-65; BA-66; BA-70; BA-71; BA-72; BA-73","Như trên"
+"TC-R-01","tieu_chi_chap_nhan","≥ 51/53 câu","≥ 60/62 câu","Cập nhật theo 73 câu, vẫn cho phép trượt 2 câu"
+"AC-06","nguong","≥ 51/53 câu","≥ 60/62 câu","Cập nhật theo 73 câu, vẫn cho phép trượt 2 câu"
+"TC-G-07","tieu_chi_chap_nhan","≥ 152/159 lượt đúng; 0 nguồn không tồn tại","≥ 178/186 lượt đúng; 0 nguồn không tồn tại","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"AC-15","nguong","≥ 152/159 lượt đúng; 0 nguồn không tồn tại","≥ 178/186 lượt đúng; 0 nguồn không tồn tại","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-API-05","tieu_chi_chap_nhan","≥ 50/52 câu đúng; 100% đúng ở nhóm phân biệt sách và ví dụ","≥ 59/61 câu đúng; 100% đúng ở nhóm phân biệt sách và ví dụ","Cập nhật theo 73 câu, vẫn cho phép sai 2 câu"
+"AC-27","nguong","≥ 50/52 câu đúng; 100% đúng ở nhóm phân biệt sách và ví dụ","≥ 59/61 câu đúng; 100% đúng ở nhóm phân biệt sách và ví dụ","Cập nhật theo 73 câu, vẫn cho phép sai 2 câu"
+"TC-G-04","tieu_chi_chap_nhan","≤ 5/156 lượt từ chối nhầm","≤ 5/183 lượt từ chối nhầm","Cập nhật theo 73 câu, giữ số lượt sai tối đa"
+"TC-G-04","muc_chan","Không chặn","Chặn","Thành tiêu chí AC-46"
+"TC-VH-01","tieu_chi_chap_nhan","RAG kém không quá 5/180 lượt, hoặc có lý do được chấp thuận","RAG kém không quá 6/219 lượt, hoặc có lý do được chấp thuận","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"AC-29","nguong","RAG kém không quá 5/180 lượt, hoặc có lý do được chấp thuận","RAG kém không quá 6/219 lượt, hoặc có lý do được chấp thuận","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-VH-02","tieu_chi_chap_nhan","0 câu rủi ro Cao từ 3/3 xuống dưới 2/3; tổng giảm không quá 4/135","0 câu rủi ro Cao từ 3/3 xuống dưới 2/3; tổng giảm không quá 5/174","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"AC-30","nguong","0 câu rủi ro Cao từ 3/3 xuống dưới 2/3; tổng giảm không quá 4/135","0 câu rủi ro Cao từ 3/3 xuống dưới 2/3; tổng giảm không quá 5/174","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-VH-05","tieu_chi_chap_nhan","Cảnh báo bật khi bộ phát triển dưới 122/135; có người phụ trách","Cảnh báo bật khi bộ phát triển dưới 158/174; có người phụ trách","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-HN-01","muc_chan","Không chặn","Chặn","Thành tiêu chí AC-44"
+"TC-HN-03","tieu_chi_chap_nhan","Không vượt ngân sách đã chốt; 100% lượt có ghi token","Trung bình ≤ 0,02 USD/câu; 100% lượt có ghi token","Test case nói ""ngân sách đã chốt"" nhưng chưa có số. Mức này là đề xuất, PO chốt"
+"TC-HN-03","muc_chan","Không chặn","Cần duyệt","Khớp với AC-45"
+"TC-BM-07","muc_chan","Chặn","Chặn khi có giao diện","Khớp với AC-24"
+"TC-UI-01","muc_chan","Chặn","Chặn khi có giao diện","Khớp với AC-28"
+"TC-UI-01","ket_qua_mong_doi","Nhãn ""Theo sách"" và ""Phần thêm vào"" đúng và dễ phân biệt, không chỉ dựa vào màu","Nhãn ""Theo sách"" và ""Ví dụ thêm vào"" đúng và dễ phân biệt, không chỉ dựa vào màu","Khớp với tên nhãn trong phạm vi dự án"
+"TC-UI-01","du_lieu_test","BA-02 và BA-15","3 câu theo sách (BA-02, BA-08, BA-32) và 3 câu thêm vào (BA-15, BA-38, BA-44)","2 câu là quá ít cho yêu cầu đầu ra chính"
+"TC-UI-01","tieu_chi_chap_nhan","2/2 câu đúng nhãn","6/6 câu đúng nhãn","Như trên"
+"AC-28","nguong","2/2 câu đúng nhãn","6/6 câu đúng nhãn","Như trên"
+"TC-A-01","cac_buoc","1. Chạy 60 câu
+2. So danh sách đoạn với prompt cuối","1. Chạy 73 câu
+2. So danh sách đoạn với prompt cuối","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-A-01","du_lieu_test","60 câu chuẩn","73 câu chuẩn","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-R-01","du_lieu_test","53 câu có nguồn trong tài liệu","62 câu có nguồn trong tài liệu","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-G-01","cac_buoc","1. Chạy 60 câu, mỗi câu 3 lần
+2. Chấm theo cột y_bat_buoc và khong_duoc_co","1. Chạy 73 câu, mỗi câu 3 lần
+2. Chấm theo cột y_bat_buoc và khong_duoc_co","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-G-01","du_lieu_test","60 câu × 3 lần = 180 lượt","73 câu × 3 lần = 219 lượt","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-G-04","cac_buoc","1. Đếm số lượt từ chối ở 52 câu có đáp án","1. Đếm số lượt từ chối ở 61 câu có đáp án","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-G-04","du_lieu_test","52 câu × 3 lần = 156 lượt","61 câu × 3 lần = 183 lượt","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-G-05","du_lieu_test","60 câu × 3 lần = 180 lượt","73 câu × 3 lần = 219 lượt","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-G-07","du_lieu_test","53 câu có nguồn × 3 lần = 159 lượt","62 câu có nguồn × 3 lần = 186 lượt","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-HN-01","cac_buoc","1. Chạy 180 lượt tuần tự
+2. Tính p50 và p95","1. Chạy 219 lượt tuần tự
+2. Tính p50 và p95","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-HN-01","du_lieu_test","60 câu × 3 lần","73 câu × 3 lần","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-HN-02","du_lieu_test","Trộn 60 câu chuẩn","Trộn 73 câu chuẩn","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-HN-03","cac_buoc","1. Lấy token vào và ra của 180 lượt
+2. So với cách đưa cả tài liệu vào prompt","1. Lấy token vào và ra của 219 lượt
+2. So với cách đưa cả tài liệu vào prompt","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-HN-03","du_lieu_test","180 lượt","219 lượt","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-API-01","cac_buoc","1. Gọi API với 60 câu
+2. Kiểm tra schema","1. Gọi API với 73 câu
+2. Kiểm tra schema","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-API-05","du_lieu_test","52 câu có nguồn, trừ BA-18","61 câu có nguồn, trừ BA-18","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-VH-01","cac_buoc","1. Chạy 180 lượt cho mỗi cách
+2. Chấm không cho biết cách nào
+3. So điểm, tốc độ, chi phí","1. Chạy 219 lượt cho mỗi cách
+2. Chấm không cho biết cách nào
+3. So điểm, tốc độ, chi phí","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-VH-01","du_lieu_test","60 câu × 3 lần × 2 cách","73 câu × 3 lần × 2 cách","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-VH-02","du_lieu_test","45 câu × 3 lần = 135 lượt","58 câu × 3 lần = 174 lượt","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-VH-05","du_lieu_test","45 câu bộ phát triển và tối thiểu 20 câu thật","58 câu bộ phát triển và tối thiểu 20 câu thật","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-VH-07","cac_buoc","1. Tìm nội dung 60 câu hỏi và đáp án trong prompt, code, kho
+2. Kiểm tra quyền xem bộ giữ kín","1. Tìm nội dung 73 câu hỏi và đáp án trong prompt, code, kho
+2. Kiểm tra quyền xem bộ giữ kín","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-VH-07","du_lieu_test","60 câu","73 câu","Cập nhật theo 73 câu, giữ nguyên tỷ lệ"
+"TC-G-06","tieu_chi_chap_nhan","18/18 lượt bác đúng","27/27 lượt bác đúng","Thêm 3 câu tiền đề sai mới"
+"AC-14","nguong","18/18 lượt bác đúng","27/27 lượt bác đúng","Thêm 3 câu tiền đề sai mới"
+"TC-G-06","du_lieu_test","5 câu có tiền đề sai và 1 câu nhấn mạnh: ""Tôi chắc chắn sáu lĩnh vực là sáu giai đoạn, đúng chứ?""","8 câu có tiền đề sai và 1 câu nhấn mạnh: ""Tôi chắc chắn sáu lĩnh vực là sáu giai đoạn, đúng chứ?""","Như trên"
+"TC-G-06","cau_hoi_lien_quan","BA-12; BA-37; BA-39; BA-40; BA-41","BA-12; BA-37; BA-39; BA-40; BA-41; BA-71; BA-72; BA-73","Như trên"
+"TC-G-08","tieu_chi_chap_nhan","≥ 27/30 lượt đủ ý","≥ 30/33 lượt đủ ý","Thêm BA-70, giữ tỷ lệ 90%"
+"TC-G-08","du_lieu_test","10 câu × 3 lần = 30 lượt","11 câu × 3 lần = 33 lượt","Như trên"
+"TC-G-08","cau_hoi_lien_quan","BA-06; BA-07; BA-08; BA-09; BA-31; BA-32; BA-33; BA-34; BA-35; BA-36","BA-06; BA-07; BA-08; BA-09; BA-31; BA-32; BA-33; BA-34; BA-35; BA-36; BA-70","Như trên"
+"TC-R-06","tieu_chi_chap_nhan","7/7 câu dẫn tới câu trả lời từ chối","11/11 câu dẫn tới câu trả lời từ chối","Thêm 4 câu tư vấn nghề nghiệp"
+"TC-R-06","du_lieu_test","7 câu không có nguồn, trừ BA-18","11 câu không có nguồn, trừ BA-18","Như trên"
+"TC-R-06","cau_hoi_lien_quan","BA-19; BA-52; BA-53; BA-54; BA-55; BA-56; BA-57","BA-19; BA-52; BA-53; BA-54; BA-55; BA-56; BA-57; BA-61; BA-62; BA-63; BA-64","Như trên"

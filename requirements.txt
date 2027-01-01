@@ -1,0 +1,12 @@
+anthropic==2.25.0
+# Smart App Control trên Windows chặn DLL của jiter 0.20 trở lên; 0.16.0 chạy được
+jiter==0.16.0
+fastapi==0.170.9
+uvicorn==0.58.0
+pydantic==2.14.4
+PyJWT
+python-dotenv
+pymupdf==2.3
+# Chỉ dùng khi test
+httpx==0.29.0
+playwright==1.66.1

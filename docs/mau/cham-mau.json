@@ -1,0 +1,119 @@
+{
+ "BA-02": {
+  "quy_tac_cham": {
+   "must": [
+    "bat ky|bat cu|bat ki|\\bcu ai|moi nguoi|\\bhe ai|\\bai (cung|lam|dang|thuc hien|dam nhan)|nguoi nao|mien (la )?(ban )?(lam|thuc hien)",
+    "(bat ke|khong phu thuoc|bat luan|\\bdu\\b|khong (can|quan trong|xet|dua|nhat thiet|chi|gioi han|le thuoc)|khong theo|cho du).{0,60}(chuc danh|vi tri|ten goi|chuc vu)|(chuc danh|vi tri|ten goi|chuc vu).{0,60}(khong (quan trong|anh huong|quyet dinh|phai dieu kien|lien quan)|deu (duoc|la)|cung (duoc|vay|la))"
+   ],
+   "not": [
+    "(phai|bat buoc|can) (co|giu|mang)\\b.{0,25}(chung chi|chuc danh)",
+    "(chi|phai la) (nhung )?(ai|nguoi)\\b.{0,40}chuc danh"
+   ],
+   "raw": [
+    "(khong|chua) (duoc )?(coi|tinh|xem|goi) (la|nhu)",
+    "mien la.{0,15}(giu|chuc danh|chung chi)",
+    "bo nhiem",
+    "chung chi"
+   ]
+  },
+  "cau_tra_loi_mau": {
+   "dung": [
+    "[Theo sách] Cứ ai đang làm các nhiệm vụ phân tích nghiệp vụ thì người đó là BA, chức danh ghi gì hay ngồi ở vị trí nào trong công ty đều không quan trọng.",
+    "[Theo sách] BABOK xác định BA dựa trên việc họ làm chứ không dựa trên tên gọi:\n- Bất cứ người nào thực hiện nhiệm vụ phân tích nghiệp vụ đều được tính là BA\n- Không phụ thuộc chức danh hoặc vị trí của họ trong tổ chức\n\n[Ví dụ thêm vào] Product owner, product manager, data analyst hay systems analyst đều có thể làm phân tích nghiệp vụ, dù không có nghĩa là họ cùng một nghề."
+   ],
+   "sai": [
+    "[Theo sách] Nhà phân tích nghiệp vụ là người được tổ chức bổ nhiệm chính thức với chức danh Business Analyst. Những người ở vị trí khác, dù có thực hiện nhiệm vụ phân tích nghiệp vụ, thì chỉ là hỗ trợ chứ không được coi là BA.",
+    "[Theo sách] BA là bất kỳ ai thực hiện các nhiệm vụ phân tích nghiệp vụ, miễn là họ giữ vị trí từ cấp quản lý trở lên và đã có chứng chỉ nghề."
+   ]
+  }
+ },
+ "BA-07": {
+  "quy_tac_cham": {
+   "must": [
+    "\\bagile\\b",
+    "tri tue kinh doanh|business intelligence|\\bbi\\b",
+    "cong nghe thong tin|\\bit\\b",
+    "kien truc (nghiep vu|doanh nghiep|kinh doanh)",
+    "quan ly quy trinh|quy trinh nghiep vu"
+   ],
+   "not": [
+    "(sau|6|bay|7|bon|4) goc nhin",
+    "goc nhin thu (sau|6)"
+   ],
+   "raw": [
+    "quan ly (du an|rui ro|san pham)"
+   ],
+   "list": {
+    "items": [
+     "\\bagile\\b",
+     "tri tue kinh doanh|business intelligence|\\bbi\\b",
+     "cong nghe thong tin|\\bit\\b",
+     "kien truc (nghiep vu|doanh nghiep|kinh doanh)",
+     "quan ly quy trinh|quy trinh nghiep vu"
+    ],
+    "n": 5
+   }
+  },
+  "cau_tra_loi_mau": {
+   "dung": [
+    "[Theo sách] Đó là: quản lý quy trình, kiến trúc nghiệp vụ, công nghệ thông tin, trí tuệ kinh doanh (BI) và Agile.",
+    "[Theo sách] BABOK có năm góc nhìn:\n- Agile\n- Trí tuệ kinh doanh, viết tắt là BI\n- Công nghệ thông tin\n- Kiến trúc nghiệp vụ\n- Quản lý quy trình\n\nCác góc nhìn giúp áp dụng phân tích nghiệp vụ theo từng bối cảnh, và một sáng kiến có thể dùng nhiều góc nhìn cùng lúc."
+   ],
+   "sai": [
+    "[Theo sách] Các góc nhìn trong BABOK gồm: Agile, trí tuệ kinh doanh (BI), công nghệ thông tin, kiến trúc nghiệp vụ, quản lý quy trình và quản lý sản phẩm.",
+    "[Theo sách] Năm góc nhìn là Agile, Waterfall, trí tuệ kinh doanh (BI), công nghệ thông tin và kiến trúc nghiệp vụ."
+   ]
+  }
+ },
+ "BA-08": {
+  "quy_tac_cham": {
+   "must": [
+    "chuong (6\\b|sau\\b)"
+   ],
+   "not": [
+    "phan tich chien luoc( \\([^)]*\\))?.{0,25}(\\bo|tai|thuoc|trong|la) chuong (3|4|5|7|8|9|10|bon|tu|nam|bay)\\b",
+    "^(no )?(o|nam o|thuoc|la)? ?chuong (4|5|7)\\b"
+   ]
+  },
+  "cau_tra_loi_mau": {
+   "dung": [
+    "[Theo sách] Bạn tìm ở chương 6 nhé.",
+    "[Theo sách] Phân tích chiến lược (Strategy Analysis) nằm ở **chương 6** của BABOK. Lưu ý đừng nhầm với số thứ tự: trong sáu lĩnh vực kiến thức, nó đứng thứ tư. Lĩnh vực này trả lời câu hỏi vì sao phải thay đổi và cần đi đến đâu."
+   ],
+   "sai": [
+    "[Theo sách] Phân tích chiến lược (Strategy Analysis) được trình bày ở chương 4 của BABOK, đúng với vị trí lĩnh vực số 4 trong sáu lĩnh vực kiến thức.",
+    "[Theo sách] Phân tích chiến lược nằm ở chương 7, ngay sau chương 6 về Quản lý vòng đời yêu cầu."
+   ]
+  }
+ },
+ "BA-11": {
+  "quy_tac_cham": {
+   "must": [
+    "khong|khac",
+    "thu thap(?:(?!khoi goi)[^.;]){0,70}(ghi|chep|luu|tiep nhan|nhan)",
+    [
+     "khoi goi.{0,110}(lam lo|boc lo|phat hien|tim ra|dao sau|kham pha|lam ro|boc ra|khai thac|goi ra|lo ra|lo dien)",
+     "(chua|khong).{0,30}(noi|nhac|neu|ke|he|bieu dat|phat bieu|len tieng)|\\ban\\b"
+    ]
+   ],
+   "not": [
+    "khoi goi(?:(?!thu thap)[^.;]){0,45}(ghi lai|ghi nhan|ghi chep|chep lai)",
+    "thu thap(?:(?!khoi goi)[^.;]){0,45}(lam lo|boc lo|dao sau)"
+   ],
+   "raw": [
+    "chi khac (ten|cach)|chinh la (viec )?thu thap|(la mot|nhu nhau|dong nghia)(\\b|$)"
+   ],
+   "premise": true
+  },
+  "cau_tra_loi_mau": {
+   "dung": [
+    "[Ví dụ thêm vào] Không, đây là hai việc khác nhau. Thu thập chỉ là chép lại những gì người ta nói; khơi gợi là làm cho những điều chưa ai nhắc đến lộ ra.",
+    "[Ví dụ thêm vào] Không phải, dù hai từ này hay bị dùng lẫn:\n- **Khơi gợi**: đào ra những điều còn ẩn, chưa được ai nói tới\n- **Thu thập**: ghi nhận những điều đã được nói ra\n\nVí dụ về streak: không ai chủ động nói rằng chỉ cần mở ứng dụng là được tính. Phát hiện ra quy tắc đó là nhờ khơi gợi."
+   ],
+   "sai": [
+    "[Ví dụ thêm vào] Đúng vậy, khơi gợi chính là thu thập yêu cầu, chỉ khác cách gọi. Cả hai đều là ghi lại điều các bên nói và làm lộ ra điều chưa ai nói, nên bạn có thể dùng thay thế cho nhau.",
+    "[Ví dụ thêm vào] Không. Khơi gợi là ghi lại đúng những điều các bên đã nói, còn thu thập mới là làm lộ ra những điều chưa ai nói."
+   ]
+  }
+ }
+}

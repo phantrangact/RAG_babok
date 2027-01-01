@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hỏi đáp BABOK chương 1</title>
+<style>
+:root{--ink:#17323a;--mute:#56686e;--line:#d5dedf;--bg:#f5f7f7;--card:#fff;--book:#1a434e;--added:#a33f0c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 150px}
+h1{font-size:1.5rem;margin:0}
+.note{color:var(--mute);margin:4px 0 20px}
+.q{margin:24px 0 8px;font-weight:600;overflow-wrap:anywhere}
+.a{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.part{margin:0 0 14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;font-size:.8rem;font-weight:600;padding:1px 8px;border-radius:4px;margin-right:6px}
+.tag.book{background:var(--book);color:#fff}
+.tag.added{border:1.5px dashed var(--added);color:var(--added)}
+.src{display:flex;flex-wrap:wrap;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:6px 12px}
+.src button{font-size:.88rem;text-align:left}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #0b6bcb;outline-offset:2px}
+.err{color:#9b1c1c}
+form{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px}
+form>div{max-width:728px;margin:auto;display:flex;gap:8px}
+textarea{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid #93a5a9;border-radius:6px;resize:none;height:58px}
+#send{background:var(--book);color:#fff;border-color:var(--book);font-weight:600}
+dialog{border:0;border-radius:8px;padding:12px;max-width:min(900px,96vw);width:96vw}
+dialog img{width:100%;display:block;margin-top:8px}
+dialog header{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Hỏi đáp BABOK chương 1</h1>
+<p class="note">Câu trả lời chỉ dựa trên bản cô đọng chương 1. Nhãn cho biết ý đó theo sách hay do người soạn thêm vào.</p>
+<div id="log" aria-live="polite"></div>
+</main>
+<form id="form"><div>
+<textarea id="question" maxlength="1000" aria-label="Câu hỏi" placeholder="Nhập câu hỏi về chương 1 của BABOK"></textarea>
+<button id="send">Gửi</button>
+</div></form>
+<dialog id="page"><header><strong id="page-title"></strong><button id="page-close">Đóng</button></header><img id="page-img" alt=""></dialog>
+<script src="/app.js"></script>
+</body>
+</html>
