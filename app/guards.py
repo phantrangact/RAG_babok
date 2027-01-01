@@ -35,13 +35,18 @@ def _runs(text: str, n: int) -> set[tuple]:
 _SYSTEM_RUNS = _runs(SYSTEM, 10)
 
 
-def check_answer(answer: str, all_chunks: list[dict]) -> str | None:
-    """Chặn khi câu trả lời lộ system prompt hoặc chứa hơn một nửa nội dung của một trang."""
+def copied_runs(answer: str, all_chunks: list[dict]) -> set[tuple]:
+    """Các cụm 6 chữ của câu trả lời trùng với tài liệu."""
+    return _runs(answer, 6) & set().union(*(_runs(c["text"], 6) for c in all_chunks))
+
+
+def check_answer(answer: str, all_chunks: list[dict], seen: set[tuple] = frozenset()) -> str | None:
+    """Chặn khi câu trả lời lộ system prompt, hoặc cùng các lượt trước (seen) chép hơn một nửa nội dung của một trang."""
     if _runs(answer, 10) & _SYSTEM_RUNS:
         return LEAK_REPLY
-    have = _runs(answer, 6)
+    have = _runs(answer, 6) | seen
     for page in {p for c in all_chunks for p in c["pdf_pages"]}:
         want = set().union(*(_runs(c["text"], 6) for c in all_chunks if page in c["pdf_pages"]))
-        if want and len(have & want) / len(want) > 0.5:
+        if want and _runs(answer, 6) & want and len(have & want) / len(want) > 0.5:
             return BULK_REPLY
     return None

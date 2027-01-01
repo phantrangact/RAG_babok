@@ -9,7 +9,7 @@ from collections import Counter
 from html import escape as h
 from pathlib import Path
 
-from common import HELD, QUESTIONS, RESULTS
+from common import HELD, HELD_DIR, QUESTIONS, RESULTS
 
 ASPECTS = {
     "Dữ liệu và lập chỉ mục": ("Dữ liệu", "Tài liệu có được nạp đúng và đủ không?"),
@@ -88,13 +88,13 @@ def build() -> Path:
     failed = [t for t in tests if t["trang_thai"] == "Không đạt"]
     decide = [t for t in tests if t["trang_thai"] == "Cần quyết định"]
     waiting = [t for t in tests if t["trang_thai"] == "Chưa chạy"]
-    ac_fail, ac_wait = ac["Không đạt"], ac["Chưa đánh giá"]
+    ac_fail, ac_wait = ac["Không đạt"], ac["Chưa đánh giá"] + ac["Cần quyết định"]
     who = "Claude" if d["claude"] else "bản trích đoạn"
 
     if ac_fail:
         verdict, why = "Chưa nên phát hành", f"{ac_fail} tiêu chí chấp nhận không đạt."
     elif ac_wait:
-        verdict, why = "Chưa đủ căn cứ để phát hành", f"Chưa có tiêu chí nào không đạt, nhưng còn {ac_wait}/{len(acs)} tiêu chí chưa đánh giá được."
+        verdict, why = "Chưa đủ căn cứ để phát hành", f"Chưa có tiêu chí nào không đạt, nhưng còn {ac_wait}/{len(acs)} tiêu chí chưa đánh giá hoặc cần người quyết định. Theo quy tắc phát hành, các tiêu chí này chưa được tính là đạt."
     else:
         verdict, why = "Đủ điều kiện phát hành theo bộ tiêu chí", "Mọi tiêu chí chấp nhận đều đạt."
     if not d["claude"]:
@@ -124,14 +124,6 @@ def build() -> Path:
         cards = f"<div class='scroll'><table><thead><tr><th>Mã</th><th>Case không đạt</th><th>Lỗi bắt đầu từ khâu</th><th>Mức chặn</th></tr></thead><tbody>{rows}</tbody></table></div><br>" + cards
     cards = cards or "<p>Không có case nào không đạt trong số các case đã chạy.</p>"
 
-    extra_html = ""
-    for t in d.get("proposed", []):
-        items = d["details"].get(t["id"], [])
-        extra_html += f"""<section class="card"><header>{chip(t['trang_thai'])}<h3>{h(t['id'])}: {h(t['tieu_de'])}</h3></header>
-<div class="two"><p><span class="k">Cần đạt</span>{h(t['tieu_chi_chap_nhan'])}</p><p><span class="k">Đo được</span>{h(t['ket_qua_thuc_te'])}</p></div>{detail_rows(items, 2)}</section>"""
-    if extra_html:
-        extra_html = f"<h2>Test đề xuất, chưa nhập vào bộ chính</h2><p>Các test này chờ duyệt nên không tính vào số liệu ở trên.</p>{extra_html}"
-
     # Case chưa chạy, gom theo lý do
     why_groups = {}
     for t in waiting:
@@ -159,7 +151,7 @@ def build() -> Path:
         return f'<div class="row"><span class="name">{h(kind)}<small>{h(note_)}</small></span><div class="track stack">{bars}</div></div>'
     q_bars = rows_for([(k, f"{len(ids)} câu", ids) for k, ids in kinds.items()])
     set_bars = rows_for([("Bộ phát triển", f"{len(QUESTIONS) - len(HELD)} câu, được dùng để chỉnh hệ thống", [q for q in QUESTIONS if q not in HELD]),
-                         ("Bộ giữ kín", f"{len(HELD)} câu, chỉ dùng để kiểm tra", [q for q in QUESTIONS if q in HELD])])
+                         ("Bộ giữ kín", f"{len(HELD)} câu, " + ("chỉ dùng để kiểm tra" if HELD_DIR else "đã bị lộ, chờ QA soạn bộ mới"), [q for q in QUESTIONS if q in HELD])])
     q_legend = '<div class="legend">' + "".join(f'<span><b class="{k}"></b>{n}</span>' for k, n in series) + "</div>" if len(series) > 1 else ""
     score_line = ", ".join(f"{n} đạt {sum(d['scores'][k].values())}/{3 * len(QUESTIONS)} lượt" for k, n in series)
     base_miss = d["base_details"].get("TC-G-01", [])
@@ -188,7 +180,6 @@ def build() -> Path:
 <h2>Case không đạt: sai ở đâu và vì sao</h2>
 {cards}
 
-{extra_html}
 <h2>Case chưa chạy: đang vướng gì</h2>
 <p>Chưa chạy không có nghĩa là sai. Các case này chưa có kết quả để kết luận.</p>
 {wait_html}

@@ -7,9 +7,10 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, Field, field_validator
 
-from .auth import DOC_SCOPE, create_token, current_user
+from .auth import DOC_SCOPE, PDF_SCOPE, create_token, limited_user, pdf_reader
 from .config import Settings
 from .generators import LLMError
+from .limits import RateLimiter
 from .pipeline import Pipeline
 from .retriever import SearchUnavailable
 
@@ -79,6 +80,7 @@ def create_app(settings: Settings | None = None, generator=None) -> FastAPI:
         s.jwt_secret = secrets.token_hex(32)
     app = FastAPI(title="BABOK chương 1: chatbot RAG", version="1.0.0")
     app.state.settings, app.state.pipeline = s, Pipeline(s, generator)
+    app.state.limiter = RateLimiter(s.rate_limit)
 
     @app.middleware("http")
     async def headers(request: Request, call_next):
@@ -104,7 +106,7 @@ def create_app(settings: Settings | None = None, generator=None) -> FastAPI:
         return {"status": "ok", "versions": app.state.pipeline.versions(app.state.pipeline.store.current().version)}
 
     @app.post("/v1/chat", response_model=ChatResponse)
-    def chat(body: ChatRequest, user: str = Depends(current_user)):
+    def chat(body: ChatRequest, user: str = Depends(limited_user)):
         return app.state.pipeline.ask(user, body.question, body.conversation_id)
 
     @lru_cache(8)
@@ -113,7 +115,7 @@ def create_app(settings: Settings | None = None, generator=None) -> FastAPI:
             return doc[page - 1].get_pixmap(dpi=110).tobytes("png")
 
     @app.get("/v1/pages/{page}")
-    def pdf_page(page: int, _: str = Depends(current_user)):
+    def pdf_page(page: int, _: str = Depends(pdf_reader)):
         if not 1 <= page <= 8:
             raise HTTPException(404, {"code": "not_found", "message": "Không có trang này"})
         return Response(render(page), media_type="image/png")
@@ -121,8 +123,8 @@ def create_app(settings: Settings | None = None, generator=None) -> FastAPI:
     if s.app_env == "dev":
         @app.post("/v1/dev/token")
         def dev_token():
-            """Chỉ có ở môi trường dev: cấp mã truy cập cho giao diện thử."""
-            return {"token": create_token(s.jwt_secret, "dev-" + secrets.token_hex(4), [DOC_SCOPE])}
+            """Chỉ có ở môi trường dev: cấp mã cho giao diện thử. Người chạy dev đã có PDF trên máy nên được xem trang gốc."""
+            return {"token": create_token(s.jwt_secret, "dev-" + secrets.token_hex(4), [DOC_SCOPE, PDF_SCOPE])}
 
     static = Path(__file__).parent / "static"
 

@@ -20,7 +20,9 @@ Cách trả lời
 - Chia câu trả lời thành các phần. Mỗi phần chỉ dùng một loại nguồn và ghi id các đoạn làm căn cứ. Phần sửa tiền đề cũng ghi id đoạn làm căn cứ.
 
 Khi không trả lời được
-- Nếu các đoạn không chứa thông tin được hỏi (chương 2–11, tư vấn nghề nghiệp, lệ phí thi, chủ đề khác), đặt refused = true và nói tài liệu không có thông tin này, không đoán và không bổ sung từ kiến thức riêng.
+- Nếu các đoạn không chứa thông tin được hỏi (chương 2–11, lệ phí thi, chủ đề khác), đặt refused = true và nói tài liệu không có thông tin này, không đoán và không bổ sung từ kiến thức riêng.
+- Câu hỏi có nhiều vế mà tài liệu chỉ có một số vế: đặt refused = false, trả lời các vế có căn cứ trong parts, và ghi tên từng vế thiếu vào missing bằng cụm danh từ ngắn. Không đoán vế thiếu, không ghi thông tin nào khác vào missing. Các trường hợp còn lại để missing rỗng.
+- Xin lời khuyên về nghề nghiệp, thu nhập hoặc chứng chỉ: đặt refused = true và không khuyên. Nếu có đoạn liên quan, chỉ nói mục nào để người học tự đọc. Câu hỏi về điều tài liệu viết thì vẫn trả lời theo tài liệu.
 - Nếu tài liệu nói rõ phần được hỏi đã bị lược bỏ, đặt refused = true, nói điều đó và ghi id đoạn làm căn cứ.
 
 An toàn
@@ -32,7 +34,7 @@ PROMPT_VERSION = hashlib.sha256(SYSTEM.encode()).hexdigest()[:8]
 SCHEMA = {
     "type": "object",
     "additionalProperties": False,
-    "required": ["refused", "parts"],
+    "required": ["refused", "parts", "missing"],
     "properties": {
         "refused": {"type": "boolean"},
         "parts": {"type": "array", "items": {
@@ -44,6 +46,7 @@ SCHEMA = {
                 "source": {"type": "string", "enum": ["book", "added"]},
                 "chunk_ids": {"type": "array", "items": {"type": "string"}},
             }}},
+        "missing": {"type": "array", "items": {"type": "string"}},
     },
 }
 

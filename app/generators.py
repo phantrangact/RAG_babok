@@ -26,6 +26,7 @@ class Part(BaseModel):
 class Draft(BaseModel):
     refused: bool
     parts: list[Part]
+    missing: list[str] = []  # phần câu hỏi mà tài liệu không có
 
 
 class ClaudeGenerator:

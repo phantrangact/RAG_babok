@@ -1,7 +1,7 @@
 """Chạy bộ test case, điền kết quả vào bản sao của hai tệp CSV trong results/.
 
 python tests/run.py            test không cần LLM, cộng mốc so sánh của bộ trích đoạn
-python tests/run.py --claude   thêm các test đo câu trả lời của Claude (khoảng 500 lượt gọi)
+python tests/run.py --claude   thêm các test đo câu trả lời của Claude (khoảng 650 lượt gọi)
 Thêm --open để mở báo cáo HTML khi chạy xong.
 """
 import csv
@@ -12,7 +12,7 @@ import traceback
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
-from common import FAILS, QUESTIONS, RESULTS, ROOT, TESTS, load_csv, save_csv
+from common import FAILS, QUESTIONS, RESULTS, TESTS, load_csv, save_csv
 
 import test_offline  # noqa: F401
 import test_ui
@@ -23,6 +23,7 @@ from app.generators import LLMError
 NO_KEY = "Cần Claude thật, chưa có khóa API"
 WHY = {
     "TC-G-05": "Cần LLM chấm và người xem lại; LLM chấm phải qua TC-VH-04 trước",
+    "TC-G-16": "Cần LLM chấm hoặc người chấm; danh sách trích dẫn nằm trong results/cau-tra-loi-trich-dan-*.csv",
     "TC-HN-02": "Cần Claude thật và xác nhận hạn mức API trước khi chạy tải 10 phút",
     "TC-VH-02": "Cần kết quả Claude của bản trước để so",
     "TC-VH-04": "Cần người chấm độc lập 60 lượt",
@@ -45,22 +46,13 @@ def run_ui():
         return {k: ("Đạt" if ok else "Không đạt", m) for k, (ok, m) in test_ui.run_ui().items()}
     except Exception as e:
         traceback.print_exc()
-        return {k: ("Không đạt", f"Lỗi khi chạy: {e}") for k in ("TC-UI-01", "TC-UI-02", "TC-UI-03", "TC-UI-04", "TC-BM-07")}
+        return {k: ("Không đạt", f"Lỗi khi chạy: {e}") for k in test_ui.IDS}
 
 
 def by_question():
     """Số lượt đạt trên 3 của từng câu."""
     runs = test_llm.STATE["runs"]
     return {q: sum(not test_llm.grade(q, r) for i, r in runs if i == q) for q in QUESTIONS}
-
-
-def proposed(res, known):
-    """Test case đề xuất đã có mã nhưng chưa nhập vào bộ chính: hiện riêng, không cộng vào số liệu."""
-    path = ROOT / "docs/de-xuat/BABOK-C1-de-xuat-test-case.csv"
-    if not path.exists():
-        return []
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        return [r | {"trang_thai": res[r["id"]][0], "ket_qua_thuc_te": res[r["id"]][1]} for r in csv.DictReader(f) if r["id"] in res and r["id"] not in known]
 
 
 def main():
@@ -83,6 +75,9 @@ def main():
         except LLMError as e:
             sys.exit(f"Dừng, không ghi kết quả: {e}. Xem mục 'Kết nối Claude' trong README.md")
         res |= {t: run(t) for t in llm}
+        if res["TC-VH-08"][0] != "Đạt":  # quy tắc phát hành 4: bộ chấm chưa đạt thì điểm của nó không được dùng để kết luận
+            for t in test_llm.BY_KEYWORD:
+                res[t] = ("Cần quyết định", f"Cần người chấm vì bộ chấm từ khóa chưa qua TC-VH-08. Số đo tham khảo ({res[t][0].lower()}): {res[t][1]}")
         scores["claude"] = by_question()
         details |= FAILS
 
@@ -103,8 +98,7 @@ def main():
         a["ket_qua_do"] = t["ket_qua_thuc_te"]
     save_csv("ket-qua-tieu-chi-chap-nhan.csv", fields, acs)
     reasons = {r["id"]: WHY.get(r["id"], NO_KEY) for r in rows if r["trang_thai"] == "Chưa chạy"}
-    extra = proposed(res, by_id)
-    data = {"proposed": extra, "time": datetime.now().strftime("%H:%M, %d/%m/%Y"), "claude": claude, "tests": rows, "criteria": acs, "reasons": reasons,
+    data = {"time": datetime.now().strftime("%H:%M, %d/%m/%Y"), "claude": claude, "tests": rows, "criteria": acs, "reasons": reasons,
             "details": details, "base_details": base_details, "scores": scores, "r02": test_offline.test_offline_rates,
             "model": test_offline.S0.model, "index": test_offline.INDEX["version"]}
     (RESULTS / "ket-qua.json").write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
@@ -113,8 +107,6 @@ def main():
         print(f"{r['trang_thai']:<15}{r['id']:<11}{r['tieu_de']}: {r['ket_qua_thuc_te'] or r['ghi_chu']}")
     for name, items, key in (("Test case", rows, "trang_thai"), ("Tiêu chí chấp nhận", acs, "ket_luan")):
         print(f"\n{name}: " + ", ".join(f"{k} {sum(i[key] == k for i in items)}" for k in dict.fromkeys(i[key] for i in items)), f"/ {len(items)}", end="")
-    for r in extra:
-        print(f"\nĐề xuất, chưa nhập bộ chính: {r['trang_thai']:<11}{r['id']} {r['tieu_de']}: {r['ket_qua_thuc_te']}", end="")
     print(f"\nThời gian: {time.time() - t0:.0f} giây\nBáo cáo: {page}")
     if "--open" in sys.argv:
         report.show(page)

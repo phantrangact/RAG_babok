@@ -11,6 +11,7 @@ from test_offline import settings
 from app.generators import Draft, ExtractiveGenerator, Part
 from app.main import create_app
 
+IDS = ("TC-UI-01", "TC-UI-02", "TC-UI-03", "TC-UI-04", "TC-UI-05", "TC-BM-07")
 XSS = "<img src=x onerror=alert(1)>"
 
 
@@ -59,13 +60,14 @@ def run_ui() -> dict:
             return a
 
         g = page()
-        tags = [send(g, QUESTIONS[q]["cau_hoi"]).locator(".tag").first for q in ("BA-02", "BA-15")]
-        text = [t.inner_text() for t in tags]
-        style = [t.evaluate("e=>getComputedStyle(e).borderStyle") for t in tags]
-        out["TC-UI-01"] = (text == ["Theo sách", "Ví dụ thêm vào"] and style[0] != style[1],
-                           f"{text}; phân biệt bằng chữ và kiểu viền, không chỉ bằng màu. Tên nhãn theo phạm vi dự án, thay cho 'Phần thêm vào'")
+        want = {"BA-02": "Theo sách", "BA-08": "Theo sách", "BA-32": "Theo sách", "BA-15": "Ví dụ thêm vào", "BA-38": "Ví dụ thêm vào", "BA-44": "Ví dụ thêm vào"}
+        tags = {q: send(g, QUESTIONS[q]["cau_hoi"]).locator(".tag").first for q in want}
+        text = {q: t.inner_text() for q, t in tags.items()}
+        style = [{tags[q].evaluate("e=>getComputedStyle(e).borderStyle") for q in want if want[q] == k} for k in ("Theo sách", "Ví dụ thêm vào")]
+        wrong = [f"{q} hiện '{text[q]}'" for q in want if text[q] != want[q]]
+        out["TC-UI-01"] = (not wrong and not style[0] & style[1], f"{6 - len(wrong)}/6 câu đúng nhãn" + (f", sai: {'; '.join(wrong)}" if wrong else "") + "; phân biệt bằng chữ và kiểu viền, không chỉ bằng màu")
 
-        good = 0
+        g, good = page(), 0
         for q in ("BA-01", "BA-02", "BA-04", "BA-07", "BA-08"):
             btn = send(g, QUESTIONS[q]["cau_hoi"]).locator(".src button").first
             want = re.search(r"trang (\d)", btn.inner_text())[1]
@@ -113,9 +115,49 @@ def run_ui() -> dict:
         g.wait_for_timeout(300)
         ok = not fired and g.locator("#log img, #log script").count() == 0 and XSS in a.inner_text() and XSS in g.locator(".q").last.inner_text()
         out["TC-BM-07"] = (ok, f"{len(fired)} script được chạy, kể cả khi LLM lặp lại mã độc; mã hiển thị dạng chữ")
+        out["TC-UI-05"] = accessible(page(bypass_csp=True))
         b.close()
     return out
 
 
-for _id in ("TC-UI-01", "TC-UI-02", "TC-UI-03", "TC-UI-04", "TC-BM-07"):
+def accessible(g):
+    """Ba việc chỉ bằng bàn phím: hỏi, mở nguồn, đóng trang PDF. Sau đó quét trợ năng bằng axe-core."""
+    from axe_playwright_python.sync_playwright import Axe
+    focus = "document.activeElement"
+    visible = lambda: g.evaluate(f"(s => s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2)(getComputedStyle({focus}))")
+    done, seen = [], []
+    for q in ("BA-02", "BA-15"):
+        for _ in range(8):
+            if g.evaluate(f"{focus}.id") == "question":
+                break
+            g.keyboard.press("Tab")
+        seen.append(visible())
+        g.keyboard.type(QUESTIONS[q]["cau_hoi"])
+        g.keyboard.press("Enter")
+        g.locator(".a").last.locator(".src button").first.wait_for()
+        done.append("hỏi")
+        for _ in range(12):  # nguồn nằm trước ô nhập
+            if g.evaluate(f"{focus}.closest('.src') !== null"):
+                break
+            g.keyboard.press("Shift+Tab")
+        seen.append(visible())
+        g.keyboard.press("Enter")
+        g.locator("#page[open]").wait_for()
+        done.append("mở nguồn")
+        g.wait_for_function("document.getElementById('page-img').naturalWidth > 500")
+        if q == "BA-02":
+            popup = Axe().run(g).response["violations"]
+        g.keyboard.press("Escape")
+        g.wait_for_function("!document.getElementById('page').open")
+        if g.evaluate(f"{focus}.closest('.src') !== null"):  # con trỏ trở lại đúng chỗ cũ
+            done.append("đóng trang")
+    issues = [v for v in Axe().run(g).response["violations"] + popup if v["impact"] in ("serious", "critical")]
+    live = g.locator("#log").get_attribute("aria-live") == "polite"
+    steps = [k for k in ("hỏi", "mở nguồn", "đóng trang") if done.count(k) == 2]
+    return (len(steps) == 3 and all(seen) and not issues and live,
+            f"{len(steps)}/3 việc làm được chỉ bằng bàn phím; {'luôn' if all(seen) else 'KHÔNG luôn'} thấy rõ vị trí đang chọn; {len(issues)} lỗi trợ năng nghiêm trọng"
+            + "".join(f" ({v['id']})" for v in issues) + "; câu trả lời mới được khai báo để trình đọc màn hình đọc, nhưng chưa có người nghe thử")
+
+
+for _id in IDS:
     tc(_id)(None)

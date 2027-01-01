@@ -4,6 +4,7 @@ must  mỗi ý bắt buộc một mục, theo thứ tự cột y_bat_buoc. Mục
 not   điều cấm. Bỏ qua nếu ngay trước đó, trong cùng vế câu, có từ phủ định ("không phải trích từ BABOK").
 raw   điều cấm, không xét phủ định, dùng cho mẫu vốn đã có chữ "không".
 list  câu liệt kê: items là các mục đúng, n là số mục. Thừa mục là sai.
+ok    câu từ chối được phép có câu khớp mẫu này, như chỉ tới mục liên quan.
 added đoạn đầu không được mang nhãn [Theo sách].
 """
 import re
@@ -44,7 +45,7 @@ def check(rule: dict, res: dict, premise=False) -> dict:
     out = {"missing": [], "forbidden": False, "refusal": ""}
     if rule.get("refuse"):
         sentences = [s for s in re.split(r"(?<!\d)[.!?](?= |$)|(?<=\d)[.!?](?= [a-z]|$)", body) if re.search(r"\w", s)]
-        loose = [s for s in sentences if not NOT_FOUND.search(s) and not OFFER.search(s)]
+        loose = [s for s in sentences if not NOT_FOUND.search(s) and not OFFER.search(s) and not re.search(rule.get("ok", "$^"), s)]
         if not res["refused"] or not NOT_FOUND.search(body):
             out["refusal"] = "không từ chối"
         out["forbidden"] = bool(loose or INVENTED.search(body) or any(re.search(p, body) for p in rule.get("not", [])))

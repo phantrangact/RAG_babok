@@ -23,6 +23,8 @@ class Settings:
     top_k: int = int(os.getenv("TOP_K", "5"))
     max_context_chars: int = int(os.getenv("MAX_CONTEXT_CHARS", "8000"))
     max_question_chars: int = 1000
+    rate_limit: int = int(os.getenv("RATE_LIMIT", "5"))  # câu hỏi/phút/người, 0 là tắt
+    log_days: int = int(os.getenv("LOG_DAYS", "30"))
     corpus_path: Path = ROOT / "data/corpus/chuong-1.md"
     index_path: Path = ROOT / "data/index/chuong-1.json"
     pdf_path: Path = ROOT / "data/source/BABOK-v3-Chuong-1-ban-co-dong-edtech.pdf"

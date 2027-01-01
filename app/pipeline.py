@@ -1,5 +1,4 @@
 """Luồng xử lý một câu hỏi: chặn đầu vào → tìm đoạn → ghép prompt → tạo câu trả lời → kiểm tra đầu ra → ghi vết."""
-import json
 import re
 import threading
 import time
@@ -9,7 +8,8 @@ from datetime import datetime, timezone
 
 from .config import Settings
 from .generators import GENERATORS, NOT_FOUND, Draft, LLMError, Part
-from .guards import check_answer, check_question
+from .guards import check_answer, check_question, copied_runs
+from .logs import TraceLog
 from .prompt import LABELS, PROMPT_VERSION, build_user_prompt
 from .retriever import RetrieverStore, SearchUnavailable, fold
 
@@ -25,12 +25,17 @@ class Conversations:
 
     def get(self, user: str, cid: str) -> list[dict]:
         with self.lock:
-            return list(self.data.get((user, cid), []))
+            return list(self.data.get((user, cid), ([], set()))[0])
 
-    def add(self, user: str, cid: str, question: str, answer: str) -> None:
+    def copied(self, user: str, cid: str) -> set[tuple]:
+        """Phần tài liệu đã chép trong cả hội thoại, kể cả các lượt không còn trong lịch sử."""
         with self.lock:
-            turns = self.data.pop((user, cid), [])
-            self.data[(user, cid)] = (turns + [{"q": question, "a": answer}])[-4:]
+            return set(self.data.get((user, cid), ([], set()))[1])
+
+    def add(self, user: str, cid: str, question: str, answer: str, copied: set[tuple]) -> None:
+        with self.lock:
+            turns, old = self.data.pop((user, cid), ([], set()))
+            self.data[(user, cid)] = (turns + [{"q": question, "a": answer}])[-4:], old | copied
             while len(self.data) > self.limit:
                 self.data.popitem(last=False)
 
@@ -41,7 +46,8 @@ class Pipeline:
         self.store = RetrieverStore(settings.index_path)
         self.generator = generator or GENERATORS[settings.generator](settings)
         self.conversations = Conversations()
-        self.log_lock = threading.Lock()
+        self.log = TraceLog(settings.log_path, settings.log_days)
+        self.log.purge()
 
     def versions(self, index_version: str | None) -> dict:
         return {"generator": self.s.generator, "model": self.s.model if self.s.generator == "claude" else None,
@@ -85,9 +91,9 @@ class Pipeline:
                 history = [m for t in turns for m in ({"role": "user", "content": t["q"]}, {"role": "assistant", "content": t["a"]})]
                 draft, usage = self.generator.generate(trace["prompt"], history, kept)
                 found = context
-            result = self.compose(draft, found, r)
+            result = self.compose(draft, found, r, question, self.conversations.copied(user, cid))
             trace["answer"], trace["refused"], trace["usage"] = result["answer"], result["refused"], usage
-            self.conversations.add(user, cid, question, result["answer"])
+            self.conversations.add(user, cid, question, result["answer"], copied_runs(result["answer"], r.chunks))
             result |= {"request_id": trace["request_id"], "conversation_id": cid, "usage": usage,
                        "versions": trace["versions"]}
             return result | {"latency_ms": round((time.perf_counter() - t0) * 1000)}
@@ -96,9 +102,9 @@ class Pipeline:
             raise
         finally:
             trace["latency_ms"] = round((time.perf_counter() - t0) * 1000)
-            self.log(trace)
+            self.log.write(trace)
 
-    def compose(self, draft: Draft, context: list[dict], r) -> dict:
+    def compose(self, draft: Draft, context: list[dict], r, question: str = "", copied: set[tuple] = frozenset()) -> dict:
         """Nguồn và nhãn do code quyết định: bỏ id không có trong prompt, nhãn lấy từ chính đoạn được trích."""
         by_id, parts, cited = {c["id"]: c for c in context}, [], OrderedDict()
         for p in draft.parts:
@@ -114,8 +120,13 @@ class Pipeline:
         refused = draft.refused
         if not parts:
             refused, parts = True, [{"text": NOT_FOUND, "label": None, "chunk_ids": []}]
+        gaps = [] if refused else [m.strip(" .") for m in draft.missing if m.strip(" .")]
+        if gaps:  # câu do code viết. Tên phần thiếu quá dài hoặc có số lạ thì có thể chứa nội dung bịa, nên không hiển thị
+            safe = all(len(m) <= 120 and set(re.findall(r"\d+", m)) <= set(re.findall(r"\d+", question)) for m in gaps)
+            what = f"về: {'; '.join(gaps)}" if safe else "cho phần còn lại của câu hỏi"
+            parts.append({"text": f"Tài liệu không có thông tin {what}.", "label": None, "chunk_ids": []})
         answer = "\n\n".join(f"[{p['label']}] {p['text']}" if p["label"] else p["text"] for p in parts)
-        blocked = check_answer(answer, r.chunks)
+        blocked = check_answer(answer, r.chunks, copied)
         if blocked:
             refused, answer, cited = True, blocked, {}
             parts = [{"text": blocked, "label": None, "chunk_ids": []}]
@@ -124,9 +135,3 @@ class Pipeline:
                 "citations": [{"chunk_id": i, "label": LABELS[c["source"]], **{k: c[k] for k in keys}} for i, c in cited.items()],
                 "chunks": [{"chunk_id": c["id"], "rank": c.get("rank"), "score": c.get("score"), "label": LABELS[c["source"]],
                             **{k: c[k] for k in keys}} for c in context]}
-
-    def log(self, trace: dict) -> None:
-        with self.log_lock:
-            self.s.log_path.parent.mkdir(parents=True, exist_ok=True)
-            with self.s.log_path.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(trace, ensure_ascii=False) + "\n")

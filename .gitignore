@@ -11,10 +11,12 @@ results/cau-tra-loi-*.csv
 results/bao-cao.html
 results/ket-qua.json
 results/*.png
-docs/de-xuat/BABOK-C1-de-xuat-cau-hoi.csv
 
 # Có đáp án của 15 câu giữ kín. Bản rút gọn nằm ở docs/mau
 data/testset/BABOK-C1-bo-cau-hoi-chuan.csv
 data/testset/gold.json
 tests/rubric.json
 tests/mau-cham/
+
+# Tệp khóa của LibreOffice
+.~lock.*

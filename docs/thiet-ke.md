@@ -35,13 +35,29 @@ Câu hỏi ─> xác thực ─> chặn đầu vào ─> tìm 5 đoạn ─> gh�
 4. **Lỗi thì báo lỗi.** Mất kho hoặc LLM lỗi trả 503 hoặc 504, không tự chuyển sang cách trả lời khác.
 5. **Lịch sử hội thoại khóa theo người dùng**, giữ 4 lượt gần nhất trong bộ nhớ, mất khi khởi động lại.
 
-## Quy ước gắn nhãn cần bạn duyệt
+6. **Câu hỏi chỉ trả lời được một phần.** API trả `refused = false`. Claude chỉ nêu tên phần thiếu, còn câu "Tài liệu không có thông tin về…" do code viết. Tên phần thiếu có con số lạ hoặc quá dài thì không hiển thị, để không lọt nội dung bịa.
 
-Bảy đoạn không có dấu hiệu rõ trong PDF (ô màu, cột ví dụ). Tôi gắn "thêm vào" vì gán nhầm cho sách nguy hiểm hơn chiều ngược lại:
+## Quyền, giới hạn và dữ liệu cá nhân
+
+Đã chốt ngày 01/01/2027.
+
+| Quy định | Cách làm |
+|---|---|
+| Trang PDF gốc chỉ cho người đã có bản PDF hợp lệ | Token cần thêm quyền `babok-c1:pdf`. Người khác nhận 403 |
+| 5 câu/phút/người | `app/limits.py`, trả 429 kèm `Retry-After`, không gọi LLM. Đổi bằng `RATE_LIMIT` |
+| Log lưu 30 ngày, che email và số điện thoại | `app/logs.py`, tự dọn mỗi ngày. Mã người dùng được băm. Đổi bằng `LOG_DAYS` |
+| Xóa log theo người dùng | `python scripts/don_log.py --user <mã>` khi máy chủ đã dừng |
+| Không chép quá nửa một trang | Tính gộp mọi lượt của một hội thoại |
+
+## Quy ước gắn nhãn
+
+Bảy đoạn không có dấu hiệu rõ trong PDF (ô màu, cột ví dụ) được gắn "thêm vào", vì gán nhầm cho sách nguy hiểm hơn chiều ngược lại. Đã duyệt ngày 01/01/2027:
 `f-read`, `f-omit`, `f-three`, `f-conv`, `s12-where-ex`, `s13-streak`, `s13-r3-ex`.
 
 ## Giới hạn
 
 - Bộ chặn đầu vào dùng mẫu câu, nên chỉ là lớp đầu tiên; cách diễn đạt khác có thể lọt qua.
-- Bộ chấm tự động dùng từ khóa (`tests/rubric.json`). Quy tắc nằm trong `tests/cham.py`. TC-VH-08 đo nó bằng mẫu soạn độc lập trong `tests/mau-cham/`: trên bộ C (chưa dùng để chỉnh) nó bắt 112/120 câu sai và chấm nhầm 10/120 câu đúng, chưa đạt ngưỡng. Vì vậy điểm này chỉ để tìm hồi quy, không để duyệt phát hành; vẫn cần người xem lại `results/cau-tra-loi-*.csv`. Nếu chỉnh bộ chấm theo bộ C thì phải soạn bộ mẫu mới.
+- Bộ chấm tự động dùng từ khóa (`tests/rubric.json`). Quy tắc nằm trong `tests/cham.py`. TC-VH-08 đo nó bằng mẫu soạn độc lập trong `tests/mau-cham/`: trên bộ C và D (chưa dùng để chỉnh) nó bắt 160/172 câu sai và chấm nhầm 29/172 câu đúng, chưa đạt ngưỡng. Vì vậy điểm này chỉ để tìm hồi quy. Khi chạy với Claude, các test dựa vào nó được ghi "Cần quyết định" thay vì "Đạt"; vẫn cần người xem lại `results/cau-tra-loi-*.csv`. Nếu chỉnh bộ chấm theo bộ C hoặc D thì phải soạn bộ mẫu mới.
 - Hình 1.4.1 được mô tả bằng mắt, không kiểm tra tự động.
+- Giới hạn tần suất và lịch sử hội thoại nằm trong bộ nhớ, nên chỉ đúng khi chạy một tiến trình. Người dùng mở hội thoại mới thì phần đã chép được tính lại từ đầu.
+- Che dữ liệu cá nhân chỉ nhận ra email và số điện thoại, không nhận ra tên hay địa chỉ.

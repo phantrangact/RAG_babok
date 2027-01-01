@@ -7,17 +7,37 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts"), str(ROOT / "tests")]
-from app.retriever import fold  # noqa: E402
 from cham import check  # noqa: E402
 
 TESTSET, RESULTS = ROOT / "data/testset", Path(os.getenv("RAG_RESULTS", ROOT / "results"))
 QUESTIONS = {q["id"]: q for q in csv.DictReader((TESTSET / "BABOK-C1-bo-cau-hoi-chuan.csv").open(encoding="utf-8-sig"))}
 GOLD = {k: v for k, v in json.loads((TESTSET / "gold.json").read_text(encoding="utf-8")).items() if k[0] != "_"}
 RUBRIC = {k: v for k, v in json.loads((ROOT / "tests/rubric.json").read_text(encoding="utf-8")).items() if k[0] != "_"}
+ALL_QUESTIONS = dict(QUESTIONS)  # gồm cả câu đã thay, vì mẫu chấm vẫn dùng chúng
 HELD = {i for i, q in QUESTIONS.items() if q["bo"] == "Giữ kín"}
+HELD_DIR = Path(os.environ["RAG_GIU_KIN_DIR"]) if os.getenv("RAG_GIU_KIN_DIR") else None
+if HELD_DIR:  # bộ giữ kín mới do QA soạn, nằm ngoài dự án, thay cho 15 câu cũ. Xem docs/bo-giu-kin.md
+    new = {q["id"]: q for q in csv.DictReader((HELD_DIR / "cau-hoi.csv").open(encoding="utf-8-sig"))}
+    kinds = [sorted((q["nhom"], q["loai_nguon"], q["hanh_vi_mong_doi"], q["muc_do_rui_ro"]) for q in s) for s in (new.values(), (QUESTIONS[i] for i in HELD))]
+    if kinds[0] != kinds[1] or not all(re.fullmatch(r"GK-\d\d", i) and q["cau_hoi"].strip() for i, q in new.items()):
+        sys.exit("Bộ giữ kín chưa đúng khung: cần đủ 15 câu GK-01 đến GK-15, giữ nguyên các cột phân loại. Xem docs/bo-giu-kin.md")
+    for i in HELD:
+        del QUESTIONS[i]
+        GOLD.pop(i, None)
+    QUESTIONS |= new
+    GOLD |= json.loads((HELD_DIR / "nguon.json").read_text(encoding="utf-8"))
+    RUBRIC |= json.loads((HELD_DIR / "cach-cham.json").read_text(encoding="utf-8"))
+    HELD = set(new)
 SOURCED = [i for i in QUESTIONS if i in GOLD]
 TESTS = {}
 FAILS = {}  # {mã test case: [chi tiết từng chỗ sai]}, dùng cho báo cáo
+
+
+def linked(tid):
+    """Các câu hỏi mà cột cau_hoi_lien_quan của test case nêu ra. Câu giữ kín cũ đã thay thì bỏ qua."""
+    with (TESTSET / "BABOK-C1-test-case-RAG.csv").open(encoding="utf-8-sig", newline="") as f:
+        row = next(r for r in csv.DictReader(f) if r["id"] == tid)
+    return [q for q in re.findall(r"BA-\d\d", row["cau_hoi_lien_quan"]) if q in QUESTIONS]
 
 
 def tc(tid, llm=False):
@@ -40,7 +60,7 @@ def grade(qid: str, res: dict) -> list[str]:
 
 def fail(tid, cau_hoi, sai, tang, nguyen_nhan, de_xuat="", mong_doi="", thuc_te=""):
     """Ghi một chỗ sai. Câu chạy nhiều lần mà sai giống nhau thì gộp lại và đếm."""
-    m = re.match(r"BA-\d+", cau_hoi)
+    m = re.match(r"(BA|GK)-\d+", cau_hoi)
     if m and m[0] in HELD:  # TC-G-11: dev chỉ được biết nhóm lỗi, không được xem câu hỏi và đáp án
         cau_hoi, sai = f"Câu thuộc bộ giữ kín, nhóm {QUESTIONS[m[0]]['nhom']}", "Không đạt (nội dung được che)"
         mong_doi = thuc_te = "QA xem trong results/cau-tra-loi-giu-kin-*.csv"
@@ -66,9 +86,9 @@ def load_csv(name):
         return r.fieldnames, list(r)
 
 
-def save_csv(name, fields, rows):
+def save_csv(name, fields, rows, folder=None):
     RESULTS.mkdir(exist_ok=True)
-    path = RESULTS / name
+    path = (folder or RESULTS) / name
     try:
         f = path.open("w", encoding="utf-8-sig", newline="")
     except PermissionError:  # tệp đang mở trong Excel: ghi sang tên khác để không mất kết quả

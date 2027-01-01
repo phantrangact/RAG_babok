@@ -13,7 +13,7 @@ Trọng tâm của dự án là câu hỏi: *làm sao biết một chatbot AI đ
 | | |
 |---|---|
 | **Sản phẩm** | API và giao diện web hỏi đáp, có trích nguồn bấm vào được |
-| **Kiểm thử** | 55 test case, 32 tiêu chí chấp nhận, 60 câu hỏi chuẩn |
+| **Kiểm thử** | 69 test case, 46 tiêu chí chấp nhận, 73 câu hỏi chuẩn |
 | **Công nghệ** | Python, FastAPI, Claude API, BM25, Playwright, JWT |
 | **Trạng thái** | Chạy được. Chưa nên phát hành, vì chưa đo câu trả lời với Claude thật |
 
@@ -23,8 +23,9 @@ Trọng tâm của dự án là câu hỏi: *làm sao biết một chatbot AI đ
 |---|---|
 | Thiết kế test cho hệ thống AI: tìm kiếm, câu trả lời, trích dẫn, chèn lệnh, lộ dữ liệu | [Test case](data/testset/BABOK-C1-test-case-RAG.csv) |
 | Viết tiêu chí chấp nhận đo được, có mức chặn phát hành | [Tiêu chí](data/testset/BABOK-C1-tieu-chi-chap-nhan.csv) |
-| Rà độ phủ và tìm lỗ hổng trong chính bộ test | [Bản đề xuất](docs/de-xuat/README.md) |
+| Rà độ phủ và tìm lỗ hổng trong chính bộ test | [Quy tắc phát hành và kết quả rà soát](docs/quy-tac-phat-hanh.md) |
 | Tự động hóa test API, giao diện, bảo mật và lỗi dịch vụ | [tests/](tests/) |
+| Đưa quy định vào sản phẩm: phân quyền, giới hạn tần suất, dữ liệu cá nhân trong log | [Thiết kế](docs/thiet-ke.md#quyền-giới-hạn-và-dữ-liệu-cá-nhân) |
 | Xây dựng RAG và giải thích lý do thiết kế | [Thiết kế](docs/thiet-ke.md), [app/](app/) |
 
 ## Cách hoạt động
@@ -52,25 +53,26 @@ Lần chạy ngày 01/01/2027, chưa kết nối Claude:
 
 | | Đạt | Không đạt | Chưa chạy / chưa đánh giá |
 |---|---|---|---|
-| Test case (55) | 27 | 1 | 27 |
-| Tiêu chí chấp nhận (32) | 15 | 1 | 16 |
+| Test case (69) | 34 | 2 | 33 |
+| Tiêu chí chấp nhận (46) | 20 | 2 | 24 |
 
-- **Tìm kiếm:** 51/53 câu có đáp án tìm được đoạn đúng.
+- **Tìm kiếm:** 60/62 câu có đáp án tìm được đoạn đúng.
 - **Không đạt (TC-VH-07):** 15 câu hỏi dùng để kiểm tra khách quan còn nằm chung thư mục dự án, chưa phân quyền riêng cho QA. Các câu này không có trong repo công khai.
+- **Không đạt (TC-VH-08):** công cụ chấm điểm tự động chưa đủ tin cậy, xem bên dưới.
 - **Chưa chạy:** phần lớn cần khóa Claude. Các case này được ghi là "chưa chạy", không tính là đạt.
 
 Chi tiết: [kết quả test case](results/ket-qua-test-case.csv), [kết quả tiêu chí](results/ket-qua-tieu-chi-chap-nhan.csv).
 
 ### Kiểm thử cả công cụ chấm điểm
 
-Điểm tự động chỉ có ích khi công cụ chấm đáng tin. Dự án đo công cụ này bằng 240 câu trả lời đã biết trước đúng hay sai, không dùng để chỉnh nó:
+Điểm tự động chỉ có ích khi công cụ chấm đáng tin. Dự án đo công cụ này bằng 344 câu trả lời đã biết trước đúng hay sai, không dùng để chỉnh nó:
 
 | | Ngưỡng | Đo được |
 |---|---|---|
-| Bắt câu trả lời sai | ≥ 95% | 93% |
-| Chấm nhầm câu trả lời đúng | ≤ 5% | 8% |
+| Bắt câu trả lời sai | ≥ 95% | 93% (160/172) |
+| Chấm nhầm câu trả lời đúng | ≤ 5% | 17% (29/172) |
 
-Công cụ **chưa đạt**, nên điểm của nó chỉ dùng để phát hiện chất lượng giảm, không dùng để duyệt phát hành. Các câu mẫu do AI soạn và chưa có người duyệt. Xem [ví dụ quy tắc và câu mẫu](docs/mau/cham-mau.json).
+Công cụ **chưa đạt**, nên điểm của nó chỉ dùng để phát hiện chất lượng giảm, không dùng để duyệt phát hành. Khi chạy với Claude, các test dựa vào nó được ghi "cần quyết định", chờ người chấm. Các câu mẫu do AI soạn và chưa có người duyệt. Xem [ví dụ quy tắc và câu mẫu](docs/mau/cham-mau.json).
 
 ## Chạy dự án
 
@@ -100,7 +102,7 @@ Giao diện ở http://127.0.0.1:8000, tài liệu API ở http://127.0.0.1:8000
 .\.venv\Scripts\python.exe tests\run.py --open
 ```
 
-Thêm `--claude` để đo với Claude thật (khoảng 480 lượt gọi, có tính phí).
+Thêm `--claude` để đo với Claude thật (khoảng 650 lượt gọi, có tính phí).
 
 **Gọi API:** `POST /v1/chat` với header `Authorization: Bearer <mã>`. Ở môi trường dev, lấy mã thử bằng `POST /v1/dev/token`.
 
@@ -114,7 +116,7 @@ Thêm `--claude` để đo với Claude thật (khoảng 480 lượt gọi, có 
 
 1. Dùng LLM để chấm câu trả lời, sau khi đối chiếu với người chấm.
 2. Chạy toàn bộ test với Claude và công bố kết quả.
-3. Tách 15 câu giữ kín sang nơi chỉ QA truy cập được.
+3. QA soạn 15 câu giữ kín mới, đặt ở nơi chỉ QA truy cập được ([hướng dẫn](docs/bo-giu-kin.md)).
 
 ## Ghi chú
 
